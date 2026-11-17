@@ -2,7 +2,17 @@ import React from 'react';
 import { ArrowUpRight, PhoneCall } from 'lucide-react';
 import { NAV_LINKS, STUDIO_CONFIG } from '@/src/config/siteConfig';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  activePage?: 'home' | 'privacy';
+  onNavigateHome?: (targetSection?: string) => void;
+  onNavigatePrivacy?: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({
+  activePage = 'home',
+  onNavigateHome,
+  onNavigatePrivacy,
+}) => {
   const currentYear = new Date().getFullYear();
 
   const handleNavClick = (
@@ -11,9 +21,20 @@ export const Footer: React.FC = () => {
   ) => {
     e.preventDefault();
     const id = href.replace('#', '');
+    if (activePage !== 'home' && onNavigateHome) {
+      onNavigateHome(id);
+      return;
+    }
     const target = document.getElementById(id);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handlePrivacyClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (onNavigatePrivacy) {
+      onNavigatePrivacy();
     }
   };
 
@@ -24,7 +45,7 @@ export const Footer: React.FC = () => {
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-3">
             <a
-              href="#home"
+              href="/#home"
               onClick={(e) => handleNavClick(e, '#home')}
               className="inline-block font-display text-3xl sm:text-4xl text-white tracking-tight"
             >
@@ -52,6 +73,15 @@ export const Footer: React.FC = () => {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/privacy-policy"
+                  onClick={handlePrivacyClick}
+                  className="hover:text-white transition-colors"
+                >
+                  Privacy Policy
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -83,9 +113,21 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Legal & Editorial Closing Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[hsl(var(--muted-foreground))]">
-          <p>
-            © {currentYear} {STUDIO_CONFIG.brandName}. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p>
+              © {currentYear} {STUDIO_CONFIG.brandName}. All rights reserved.
+            </p>
+            <span aria-hidden="true" className="text-white/30">
+              ·
+            </span>
+            <a
+              href="/privacy-policy"
+              onClick={handlePrivacyClick}
+              className="text-white/75 hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Privacy Policy
+            </a>
+          </div>
           <p className="text-white/70 font-display text-sm tracking-wide italic">
             Designed with intention. Built with purpose.
           </p>

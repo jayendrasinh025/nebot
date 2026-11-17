@@ -5,7 +5,15 @@ import { NAV_LINKS, STUDIO_CONFIG } from '@/src/config/siteConfig';
 import { Button } from '@/src/components/ui/button';
 import { cn } from '@/src/lib/utils';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  activePage?: 'home' | 'privacy';
+  onNavigateHome?: (targetSection?: string) => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  activePage = 'home',
+  onNavigateHome,
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('#home');
@@ -13,6 +21,11 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 28);
+
+      if (activePage !== 'home') {
+        setActiveSection('');
+        return;
+      }
 
       const sections = ['home', 'work', 'services', 'about', 'contact'];
       const scrollPosition = window.scrollY + 240;
@@ -33,7 +46,7 @@ export const Navbar: React.FC = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [activePage]);
 
   const scrollToTarget = (
     e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
@@ -42,6 +55,10 @@ export const Navbar: React.FC = () => {
     e.preventDefault();
     setMobileMenuOpen(false);
     const id = href.replace('#', '');
+    if (activePage !== 'home' && onNavigateHome) {
+      onNavigateHome(id);
+      return;
+    }
     const target = document.getElementById(id);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -58,7 +75,7 @@ export const Navbar: React.FC = () => {
       >
         {/* Zone 1: Brand Title (single text element, one line) */}
         <a
-          href="#home"
+          href="/#home"
           onClick={(e) => scrollToTarget(e, '#home')}
           className="font-display text-2xl sm:text-[26px] tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-sm"
           aria-label="NEXBOT Solutions Home"
